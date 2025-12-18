@@ -1,4 +1,4 @@
-# sql_patch_deployment
+# sql_patch_deployment.
 
 ## Role Description
 
