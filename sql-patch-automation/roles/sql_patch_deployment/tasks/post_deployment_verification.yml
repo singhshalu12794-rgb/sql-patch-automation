@@ -1,0 +1,36 @@
+---
+# ============================================================
+# PHASE 4: Post-Deployment Verification\n# ============================================================
+
+- name: Query SQL Server version post-installation
+  win_shell: |
+    $result = Invoke-Sqlcmd -ServerInstance "{{ sql_server_instance }}" `
+              -Query "SELECT SERVERPROPERTY('ProductVersion') AS SQLVersion;"
+    $result.SQLVersion
+  register: sql_version_post
+  when: patch_required
+  tags: [post_deployment, verification, version_check]
+  changed_when: false
+
+- name: Store post-installation build version fact
+  ansible.builtin.set_fact:
+    updated_version: "{{ sql_version_post.stdout | trim }}"
+  when: patch_required
+  tags: [post_deployment, verification, version_check]
+
+- name: Validate patch installation success status
+  ansible.builtin.set_fact:
+    patch_success: "{{ updated_version == latest_sql_build }}"
+  when: patch_required
+  tags: [post_deployment, verification, version_check]
+
+- name: Report post-deployment verification results
+  ansible.builtin.debug:
+    msg:
+      - "=========================================="
+      - "Post-Deployment Verification Results:"
+      - "Previous Build: {{ current_build }}"
+      - "Current Build: {{ updated_version }}"
+      - "Installation Status: {{ 'SUCCESS ✓' if patch_success else 'FAILED ✗' }}"
+      - "=========================================="
+  tags: [post_deployment, verification, version_check, always]

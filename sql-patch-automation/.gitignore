@@ -1,0 +1,72 @@
+# ============================================================
+# SQL Server Patch Automation - Git Ignore
+# ============================================================
+
+# Ansible
+*.log
+*.retry
+*.cache
+/tmp/
+
+# Inventory (contains sensitive data)
+inventory.ini
+inventory*.yml
+inventory*.yaml
+hosts
+hosts.ini
+
+# Vault (encrypted credentials)
+*.vault
+.vault_pass*
+vault_pass*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+/temp/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Reports and outputs
+*.html
+*.xlsx
+*.csv
+reports/
+output/
+
+# Sensitive information
+*.key
+*.pem
+*.crt
+secrets/
+credentials/
+
+# Project specific
+ansible.log
+facts/

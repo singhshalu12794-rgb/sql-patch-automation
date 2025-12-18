@@ -1,0 +1,36 @@
+---
+# Default variables for sql_patch_deployment role
+# These can be overridden at playbook or group_vars level
+
+# SQL Server defaults
+sql_server_instance: "SQLSERVER01"
+sql_db: "master"
+latest_sql_build: "16.0.4159.5"
+
+# Path defaults
+backup_path: "C:\\SQL_Backup_PrePatch"
+patch_source_path: "\\\\fileshare\\sqlpatches\\CU_LATEST"
+patch_dest_path: "C:\\SQL_Patch"
+patch_installer: "SQLServer2022-KB1234567-x64.exe"
+excel_output_path: "C:\\Reports\\SQL_Daily_Report.xlsx"
+
+# Email defaults
+mail_host: "smtp.gmail.com"
+mail_port: 25
+mail_from: "ansible@company.com"
+mail_to: "dba-team@company.com"
+
+# Reboot defaults
+reboot_timeout: 1800
+reboot_delay: 0
+
+# Backup database list
+backup_databases:
+  - master
+  - msdb
+  - model
+
+# Enable/disable features
+enable_backup: true
+enable_email_notification: true
+enable_reboot: true

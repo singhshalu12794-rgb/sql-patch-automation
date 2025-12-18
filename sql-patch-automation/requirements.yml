@@ -1,0 +1,7 @@
+---
+# Ansible collection requirements for SQL Server patch automation
+collections:
+  - name: ansible.windows
+    version: ">=1.14.0"
+  - name: ansible.builtin
+    version: ">=2.15.0"

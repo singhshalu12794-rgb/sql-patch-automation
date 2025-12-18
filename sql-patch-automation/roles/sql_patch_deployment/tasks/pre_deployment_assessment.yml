@@ -1,0 +1,48 @@
+---
+# ============================================================
+# PHASE 1: Pre-Deployment Assessment
+# ============================================================
+
+- name: Validate required configuration variables
+  ansible.builtin.assert:
+    that:
+      - sql_server_instance is defined
+      - sql_server_instance | length > 0
+    fail_msg: "sql_server_instance variable is required"
+    quiet: true
+  tags: [pre_deployment, assessment, always, validate]
+
+- name: Query current SQL Server build version
+  win_shell: |
+    $result = Invoke-Sqlcmd -ServerInstance "{{ sql_server_instance }}" `
+              -Query "SELECT SERVERPROPERTY('ProductVersion') AS SQLVersion;"
+    $result.SQLVersion
+  register: sql_version_raw
+  tags: [pre_deployment, assessment, version_check]
+  changed_when: false
+
+- name: Store current build version fact
+  ansible.builtin.set_fact:
+    current_build: "{{ sql_version_raw.stdout | trim }}"
+  tags: [pre_deployment, assessment, version_check]
+
+- name: Display current SQL Server version information
+  ansible.builtin.debug:
+    msg: "Current SQL Server Version: {{ current_build }}"
+  tags: [pre_deployment, assessment, version_check, always]
+
+- name: Evaluate patch deployment requirement
+  ansible.builtin.set_fact:
+    patch_required: "{{ (current_build is version(latest_sql_build, '<')) }}"
+  tags: [pre_deployment, assessment, version_check]
+
+- name: Report patch assessment results
+  ansible.builtin.debug:
+    msg:
+      - "=========================================="
+      - "Pre-Deployment Assessment Results:"
+      - "Current Version: {{ current_build }}"
+      - "Target Version: {{ latest_sql_build }}"
+      - "Patch Deployment Required: {{ patch_required }}"
+      - "=========================================="
+  tags: [pre_deployment, assessment, version_check, always]

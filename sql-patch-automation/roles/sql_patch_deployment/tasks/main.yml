@@ -1,0 +1,44 @@
+---
+# ============================================================
+# SQL Server Patch Deployment Role - Main Tasks
+# ============================================================
+# This file orchestrates the SQL Server patch automation
+# workflow by including task files from separate phases.
+# Each phase is modular and can be executed independently
+# using tags.
+# ============================================================
+
+# ===========================================================
+# PHASE 1: Pre-Deployment Assessment
+# ===========================================================
+- name: Include pre-deployment assessment tasks
+  ansible.builtin.include_tasks: pre_deployment_assessment.yml
+  tags: [pre_deployment, assessment, always]
+
+# ===========================================================
+# PHASE 2: Pre-Deployment Preparation (Backup & Reboot)
+# ===========================================================
+- name: Include pre-deployment preparation tasks
+  ansible.builtin.include_tasks: pre_deployment_preparation.yml
+  tags: [pre_deployment, preparation]
+
+# ===========================================================
+# PHASE 3: Patch Installation
+# ===========================================================
+- name: Include patch installation tasks
+  ansible.builtin.include_tasks: patch_installation.yml
+  tags: [patch_install, installation]
+
+# ===========================================================
+# PHASE 4: Post-Deployment Verification
+# ===========================================================
+- name: Include post-deployment verification tasks
+  ansible.builtin.include_tasks: post_deployment_verification.yml
+  tags: [post_deployment, verification]
+
+# ===========================================================
+# PHASE 5: Notification & Reporting
+# ===========================================================
+- name: Include notification and reporting tasks
+  ansible.builtin.include_tasks: notification_reporting.yml
+  tags: [reporting, notification]

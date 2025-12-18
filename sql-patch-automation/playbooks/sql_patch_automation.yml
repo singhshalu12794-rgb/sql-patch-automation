@@ -1,0 +1,28 @@
+---
+# ============================================================
+#  SQL Server Patch Automation - End-to-End Deployment
+#  Automated patching with pre/post validation and notifications
+#  Usage: ansible-playbook -i inventory.ini playbooks/sql_patch_automation.yml
+# ============================================================
+
+- name: SQL Server Patch Automation End-to-End
+  hosts: windows_sql_servers
+  gather_facts: false
+  become: false
+
+  roles:
+    - role: sql_patch_deployment
+      tags: [always]
+
+  post_tasks:
+    - name: Display playbook completion summary
+      ansible.builtin.debug:
+        msg:
+          - "=========================================="
+          - "✅ SQL Server Patch Automation Complete!"
+          - "=========================================="
+          - "Target Host: {{ inventory_hostname }}"
+          - "Patch Applied: {{ patch_required }}"
+          - "Status: {{ 'SUCCESS' if patch_success else 'SKIPPED (Already Patched)' }}"
+          - "=========================================="
+      tags: [always]

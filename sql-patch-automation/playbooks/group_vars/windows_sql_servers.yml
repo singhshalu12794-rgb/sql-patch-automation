@@ -1,0 +1,35 @@
+---
+# ============================================================
+# SQL Server Patch Automation - Group Variables
+# Windows SQL Server instances configuration
+# ============================================================
+
+# SQL Server Instance Configuration
+sql_server_instance: "{{ sql_server_instance | default('SQLSERVER01') }}"
+sql_db: "master"
+
+# Patch Configuration
+latest_sql_build: "16.0.4159.5"  # Update to target CU version
+patch_installer: "SQLServer2022-KB1234567-x64.exe"  # Update to actual patch filename
+
+# File Paths
+backup_path: "C:\\SQL_Backup_PrePatch"
+patch_source_path: "\\\\fileshare\\sqlpatches\\CU_LATEST"
+patch_dest_path: "C:\\SQL_Patch"
+excel_output_path: "C:\\Reports\\SQL_Daily_Report.xlsx"
+
+# Email Notification Configuration
+mail_host: "{{ smtp_server | default('smtp.gmail.com') }}"
+mail_port: "{{ smtp_port | default(25) }}"
+mail_from: "{{ notification_from | default('ansible@company.com') }}"
+mail_to: "{{ notification_to | default('dba-team@company.com') }}"
+
+# Reboot Configuration
+reboot_timeout: 1800  # 30 minutes in seconds
+reboot_delay: 0      # Immediate reboot
+
+# Backup Configuration
+backup_databases:
+  - master
+  - msdb
+  - model

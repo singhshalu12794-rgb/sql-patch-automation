@@ -1,0 +1,9 @@
+---
+# Variables for sql_patch_deployment role
+# These are internal and should not be overridden
+
+# Task tracking variables (set during execution)
+patch_required: false
+patch_success: false
+current_build: ""
+updated_version: ""

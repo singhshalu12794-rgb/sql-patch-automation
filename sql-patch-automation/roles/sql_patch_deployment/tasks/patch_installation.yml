@@ -1,0 +1,41 @@
+---
+# ============================================================
+# PHASE 3: Patch Installation
+# ============================================================
+
+- name: Create patch installation staging directory
+  ansible.windows.win_file:
+    path: "{{ patch_dest_path }}"
+    state: directory
+  when: patch_required
+  tags: [patch_install, installation, staging]
+
+- name: Copy patch media from central repository
+  ansible.windows.win_copy:
+    src: "{{ patch_source_path }}"
+    dest: "{{ patch_dest_path }}"
+    remote_src: true
+  register: copy_result
+  when: patch_required
+  tags: [patch_install, installation, transfer]
+
+- name: Execute SQL Server cumulative update installation
+  win_shell: |
+    Start-Process "{{ patch_dest_path }}\{{ patch_installer }}" `
+      -ArgumentList "/quiet","/action=patch","/IAcceptSQLServerLicenseTerms" `
+      -Wait -PassThru
+  args:
+    executable: powershell.exe
+  register: patch_install_output
+  when: patch_required
+  tags: [patch_install, installation, execute]
+  async: 3600
+  poll: 300
+
+- name: Initiate post-installation system reboot
+  ansible.windows.win_reboot:
+    msg: "System reboot scheduled: Post-installation verification phase"
+    reboot_timeout: "{{ reboot_timeout }}"
+    pre_reboot_delay: "{{ reboot_delay }}"
+  when: patch_required and enable_reboot
+  tags: [patch_install, installation, reboot]

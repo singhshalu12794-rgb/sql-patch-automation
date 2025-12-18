@@ -1,0 +1,19 @@
+---
+namespace: company
+name: sql_patch_automation
+version: 1.0.0
+readme: README.md
+authors:
+  - DBA Automation Team
+license:
+  - MIT
+description: SQL Server Cumulative Update patch automation with validation and notifications
+repository: https://github.com/company/sql-patch-automation
+documentation: https://github.com/company/sql-patch-automation
+issues: https://github.com/company/sql-patch-automation/issues
+tags:
+  - sql-server
+  - patch-management
+  - windows
+  - automation
+  - database

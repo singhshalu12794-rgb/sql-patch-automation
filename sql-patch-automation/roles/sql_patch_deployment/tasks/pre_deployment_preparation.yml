@@ -1,0 +1,37 @@
+---
+# ============================================================
+# PHASE 2: Pre-Deployment Preparation (Backup & Reboot)
+# ============================================================
+
+- name: Create database backup destination directory
+  ansible.windows.win_file:
+    path: "{{ backup_path }}"
+    state: directory
+  when: patch_required and enable_backup
+  tags: [pre_deployment, preparation, backup]
+
+- name: Execute system database backup procedure
+  win_shell: |
+    Invoke-Sqlcmd -ServerInstance "{{ sql_server_instance }}" -Query "
+    {% for db in backup_databases %}
+    BACKUP DATABASE {{ db }} TO DISK='{{ backup_path }}\{{ db }}.bak' WITH INIT;
+    {% endfor %}
+    "
+  register: backup_output
+  when: patch_required and enable_backup
+  tags: [pre_deployment, preparation, backup]
+  changed_when: "'backed up' in backup_output.stdout | lower"
+
+- name: Confirm database backup completion
+  ansible.builtin.debug:
+    msg: "Database backup procedure completed successfully"
+  when: patch_required and enable_backup
+  tags: [pre_deployment, preparation, backup]
+
+- name: Initiate pre-deployment system reboot
+  ansible.windows.win_reboot:
+    msg: "System reboot scheduled: Pre-deployment preparation phase"
+    reboot_timeout: "{{ reboot_timeout }}"
+    pre_reboot_delay: "{{ reboot_delay }}"
+  when: patch_required and enable_reboot
+  tags: [pre_deployment, preparation, reboot]

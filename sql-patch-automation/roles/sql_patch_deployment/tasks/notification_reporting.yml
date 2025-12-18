@@ -1,0 +1,31 @@
+---
+# ============================================================
+# PHASE 5: Notification & Reporting
+# ============================================================
+
+- name: Send patch deployment status email notification
+  win_shell: |
+    $status = "{{ 'SUCCESS' if patch_success else 'FAILED' }}"
+    $body = @"
+    SQL Server Patch Deployment Status Report
+    ========================================
+    Target Host: {{ inventory_hostname }}
+    Instance Name: {{ sql_server_instance }}
+    Previous Build: {{ current_build }}
+    Current Build: {{ updated_version }}
+    Deployment Status: $status
+    Execution Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+    ========================================
+    "@
+
+    Send-MailMessage `
+      -SmtpServer "{{ mail_host }}" `
+      -Port {{ mail_port }} `
+      -From "{{ mail_from }}" `
+      -To "{{ mail_to }}" `
+      -Subject "SQL Patch Deployment: $status - {{ inventory_hostname }}" `
+      -Body $body
+  when: patch_required and enable_email_notification
+  tags: [reporting, notification, email]
+  changed_when: false
+  ignore_errors: true
